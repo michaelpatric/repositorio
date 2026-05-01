@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Michael Favero — Desenvolvedor de Software</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #0a0a0f;
+    --bg2: #0f0f18;
+    --bg3: #141420;
+    --card: #111119;
+    --border: rgba(0,255,200,0.12);
+    --border2: rgba(0,255,200,0.25);
+    --neon: #00ffc8;
+    --neon2: #00b8ff;
+    --neon3: #7b61ff;
+    --text: #e8e8f0;
+    --muted: #7a7a9a;
+    --mono: 'Space Mono', monospace;
+    --sans: 'Syne', sans-serif;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    overflow-x: hidden;
+    line-height: 1.6;
+  }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--neon); border-radius: 2px; }
+
+  /* ── NOISE TEXTURE ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    opacity: 0.4;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.25rem 2.5rem;
+    background: rgba(10,10,15,0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    color: var(--neon);
+    letter-spacing: 0.1em;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-decoration: none;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--neon); }
+
+  /* ── HERO ── */
+  #hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    padding: 0 2.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-grid-bg {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,255,200,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,255,200,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black, transparent);
+  }
+
+  .hero-glow {
+    position: absolute;
+    width: 600px;
+    height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,255,200,0.08) 0%, transparent 70%);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+  }
+
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--neon);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    padding: 0.4rem 0.9rem;
+    border: 1px solid var(--border2);
+    border-radius: 2px;
+  }
+
+  .hero-tag::before {
+    content: '';
+    width: 6px; height: 6px;
+    background: var(--neon);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.8); }
+  }
+
+  h1 {
+    font-size: clamp(3rem, 8vw, 7rem);
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    margin-bottom: 1.5rem;
+  }
+
+  .name-line1 { color: var(--text); display: block; }
+  .name-line2 {
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--neon);
+    display: block;
+  }
+
+  .hero-phrase {
+    font-size: clamp(1rem, 2vw, 1.25rem);
+    color: var(--muted);
+    max-width: 540px;
+    margin-bottom: 2.5rem;
+    font-weight: 400;
+    line-height: 1.7;
+  }
+
+  .typewriter {
+    color: var(--neon);
+    font-family: var(--mono);
+    font-size: 0.9rem;
+    display: block;
+    margin-bottom: 2.5rem;
+  }
+
+  .typewriter::after {
+    content: '|';
+    animation: blink 1s infinite;
+  }
+
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+  .hero-btns {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.85rem 2rem;
+    border-radius: 2px;
+    text-decoration: none;
+    transition: all 0.25s;
+    cursor: pointer;
+    border: none;
+  }
+
+  .btn-primary {
+    background: var(--neon);
+    color: #000;
+    font-weight: 700;
+  }
+
+  .btn-primary:hover {
+    background: #fff;
+    box-shadow: 0 0 30px rgba(0,255,200,0.4);
+    transform: translateY(-2px);
+  }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--neon);
+    border: 1px solid var(--border2);
+  }
+
+  .btn-outline:hover {
+    background: rgba(0,255,200,0.08);
+    border-color: var(--neon);
+    transform: translateY(-2px);
+  }
+
+  /* ── SECTIONS ── */
+  section {
+    position: relative;
+    z-index: 1;
+    padding: 6rem 2.5rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--neon);
+    margin-bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    max-width: 60px;
+    background: var(--border2);
+  }
+
+  h2 {
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin-bottom: 3rem;
+    line-height: 1.1;
+  }
+
+  /* ── SOBRE ── */
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: start;
+  }
+
+  .about-text p {
+    color: var(--muted);
+    line-height: 1.85;
+    margin-bottom: 1.25rem;
+    font-size: 1.05rem;
+  }
+
+  .about-text p strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .about-highlights {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .highlight-card {
+    padding: 1.25rem 1.5rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--neon);
+    border-radius: 2px;
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  .highlight-card:hover {
+    background: var(--bg3);
+    border-color: var(--border2);
+    border-left-color: var(--neon2);
+  }
+
+  .highlight-card h4 {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--neon);
+    letter-spacing: 0.05em;
+    margin-bottom: 0.4rem;
+    font-family: var(--mono);
+  }
+
+  .highlight-card p {
+    font-size: 0.9rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* ── PROJETOS ── */
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .project-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s, border-color 0.3s;
+    cursor: pointer;
+  }
+
+  .project-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--neon), var(--neon2));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s;
+  }
+
+  .project-card:hover { transform: translateY(-4px); border-color: var(--border2); }
+  .project-card:hover::before { transform: scaleX(1); }
+
+  .project-num {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--neon);
+    letter-spacing: 0.15em;
+    margin-bottom: 1rem;
+  }
+
+  .project-card h3 {
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+    color: var(--text);
+  }
+
+  .project-card p {
+    font-size: 0.9rem;
+    color: var(--muted);
+    line-height: 1.7;
+    margin-bottom: 1.5rem;
+  }
+
+  .tech-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .tech-tag {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    padding: 0.3rem 0.75rem;
+    background: rgba(0,255,200,0.07);
+    border: 1px solid var(--border2);
+    color: var(--neon);
+    border-radius: 2px;
+    letter-spacing: 0.05em;
+  }
+
+  /* ── SKILLS ── */
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .skill-group {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1.75rem;
+    transition: border-color 0.2s;
+  }
+
+  .skill-group:hover { border-color: var(--border2); }
+
+  .skill-group-label {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--neon2);
+    margin-bottom: 1.25rem;
+  }
+
+  .skill-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+  }
+
+  .skill-name {
+    font-size: 0.9rem;
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .skill-bar-wrap {
+    width: 100px;
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .skill-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--neon), var(--neon2));
+    border-radius: 2px;
+    transition: width 1s ease;
+  }
+
+  /* ── EM APRENDIZADO ── */
+  .learning-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+  }
+
+  .learning-item {
+    padding: 1.5rem;
+    background: var(--card);
+    border: 1px dashed var(--border2);
+    border-radius: 4px;
+    text-align: center;
+    transition: all 0.2s;
+  }
+
+  .learning-item:hover {
+    background: var(--bg3);
+    border-style: solid;
+  }
+
+  .learning-icon {
+    font-size: 1.75rem;
+    margin-bottom: 0.75rem;
+    display: block;
+  }
+
+  .learning-item h4 {
+    font-size: 0.9rem;
+    font-weight: 700;
+    margin-bottom: 0.4rem;
+    color: var(--text);
+  }
+
+  .learning-item p {
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  .progress-ring {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--neon3);
+    margin-top: 0.75rem;
+    padding: 0.25rem 0.6rem;
+    background: rgba(123,97,255,0.1);
+    border-radius: 2px;
+  }
+
+  /* ── CONTATO ── */
+  .contact-inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+  }
+
+  .contact-text h2 { margin-bottom: 1rem; }
+
+  .contact-text p {
+    color: var(--muted);
+    line-height: 1.8;
+    margin-bottom: 2rem;
+    font-size: 1.05rem;
+  }
+
+  .contact-links {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .contact-link {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.25rem 1.5rem;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    text-decoration: none;
+    color: var(--text);
+    transition: all 0.25s;
+    font-size: 0.95rem;
+  }
+
+  .contact-link:hover {
+    border-color: var(--border2);
+    background: var(--bg3);
+    transform: translateX(4px);
+  }
+
+  .contact-link-icon {
+    width: 36px; height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0,255,200,0.1);
+    border-radius: 4px;
+    font-size: 1rem;
+    flex-shrink: 0;
+  }
+
+  .contact-link-info { display: flex; flex-direction: column; gap: 0.1rem; }
+  .contact-link-label { font-family: var(--mono); font-size: 0.7rem; color: var(--neon); letter-spacing: 0.12em; }
+  .contact-link-value { font-size: 0.9rem; color: var(--text); }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 2rem 2.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+
+  footer span { color: var(--neon); }
+
+  /* ── DIVIDER ── */
+  .section-divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 0 2.5rem;
+  }
+
+  /* ── ANIMATE ON SCROLL ── */
+  .fade-up {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+
+  .fade-up.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ── MOBILE ── */
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.25rem; }
+    .nav-links { gap: 1.25rem; }
+    section { padding: 4rem 1.25rem; }
+    #hero { padding: 0 1.25rem; }
+    .about-grid, .contact-inner { grid-template-columns: 1fr; gap: 2.5rem; }
+    h1 { font-size: 3rem; }
+    footer { flex-direction: column; gap: 0.75rem; text-align: center; }
+    .section-divider { margin: 0 1.25rem; }
+  }
+
+  @media (max-width: 480px) {
+    .nav-links { display: none; }
+    h2 { font-size: 2rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">MF.dev</div>
+  <ul class="nav-links">
+    <li><a href="#sobre">Sobre</a></li>
+    <li><a href="#projetos">Projetos</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#contato">Contato</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-grid-bg"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-content">
+    <div class="hero-tag">Disponível para oportunidades</div>
+    <h1>
+      <span class="name-line1">Michael</span>
+      <span class="name-line2">Favero</span>
+    </h1>
+    <span class="typewriter" id="typewriter"></span>
+    <p class="hero-phrase">
+      Desenvolvedor focado em resolver problemas reais com tecnologia.
+      Estudante de Ciência da Computação em evolução constante.
+    </p>
+    <div class="hero-btns">
+      <a href="#projetos" class="btn btn-primary">Ver projetos</a>
+      <a href="#contato" class="btn btn-outline">Entrar em contato</a>
+    </div>
+  </div>
+</section>
+
+<hr class="section-divider">
+
+<!-- SOBRE -->
+<section id="sobre">
+  <div class="section-label">Quem sou eu</div>
+  <h2>Sobre mim</h2>
+  <div class="about-grid">
+    <div class="about-text fade-up">
+      <p>
+        Sou um <strong>desenvolvedor de software em formação</strong>, estudante de Ciência da Computação com experiência prática em suporte técnico, integração de sistemas e desenvolvimento web. Trabalho com metodologias ágeis como <strong>Scrum e Kanban</strong>, utilizando ferramentas como Trello e Jira no dia a dia.
+      </p>
+      <p>
+        Minha trajetória também inclui experiência na <strong>indústria automotiva</strong> e funções operacionais, o que me desenvolveu uma visão prática, disciplina e forte capacidade de <strong>resolução de problemas</strong> — habilidades que levo diretamente para o contexto de TI.
+      </p>
+      <p>
+        Atualmente estou mergulhado no universo de <strong>Inteligência Artificial</strong>, desenvolvendo projetos com Python que envolvem reconhecimento de imagens e machine learning. Busco oportunidades de <strong>estágio ou freelancer</strong> onde possa contribuir e crescer.
+      </p>
+    </div>
+    <div class="about-highlights fade-up">
+      <div class="highlight-card">
+        <h4>// Suporte &amp; Infraestrutura</h4>
+        <p>Experiência prática com suporte técnico, redes e integração de sistemas em ambiente real.</p>
+      </div>
+      <div class="highlight-card">
+        <h4>// Desenvolvimento Web</h4>
+        <p>Construção de sistemas com HTML, CSS, JavaScript e integração com APIs externas.</p>
+      </div>
+      <div class="highlight-card">
+        <h4>// Inteligência Artificial</h4>
+        <p>Projetos com Python envolvendo ML e reconhecimento de padrões com datasets reais como MNIST.</p>
+      </div>
+      <div class="highlight-card">
+        <h4>// Metodologias Ágeis</h4>
+        <p>Experiência com Scrum e Kanban usando Trello e Jira em ciclos de desenvolvimento iterativo.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="section-divider">
+
+<!-- PROJETOS -->
+<section id="projetos">
+  <div class="section-label">O que já construí</div>
+  <h2>Projetos</h2>
+  <div class="projects-grid">
+
+    <div class="project-card fade-up">
+      <div class="project-num">01 / IA</div>
+      <h3>Reconhecimento de Dígitos — MNIST</h3>
+      <p>Modelo de rede neural treinado com o dataset MNIST capaz de identificar dígitos manuscritos com alta precisão. Projeto que explora pré-processamento de imagens, treinamento e avaliação de modelos de ML.</p>
+      <div class="tech-tags">
+        <span class="tech-tag">Python</span>
+        <span class="tech-tag">TensorFlow</span>
+        <span class="tech-tag">NumPy</span>
+        <span class="tech-tag">Machine Learning</span>
+      </div>
+    </div>
+
+    <div class="project-card fade-up">
+      <div class="project-num">02 / Web</div>
+      <h3>Sistema Web Full — HTML/CSS/JS</h3>
+      <p>Aplicação web desenvolvida do zero com interface responsiva e funcional. Estrutura organizada, CSS customizado e lógica JavaScript para manipulação de DOM e interações do usuário.</p>
+      <div class="tech-tags">
+        <span class="tech-tag">HTML5</span>
+        <span class="tech-tag">CSS3</span>
+        <span class="tech-tag">JavaScript</span>
+        <span class="tech-tag">Responsivo</span>
+      </div>
+    </div>
+
+    <div class="project-card fade-up">
+      <div class="project-num">03 / API</div>
+      <h3>Integração de API REST</h3>
+      <p>Projeto de consumo e integração de API externa com tratamento de dados, autenticação e exibição dinâmica dos resultados. Foco em boas práticas de requisições HTTP e manipulação de JSON.</p>
+      <div class="tech-tags">
+        <span class="tech-tag">Python</span>
+        <span class="tech-tag">REST API</span>
+        <span class="tech-tag">JSON</span>
+        <span class="tech-tag">Requests</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<hr class="section-divider">
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="section-label">Ferramentas &amp; Tecnologias</div>
+  <h2>Habilidades</h2>
+  <div class="skills-grid">
+
+    <div class="skill-group fade-up">
+      <div class="skill-group-label">// Linguagens</div>
+      <div class="skill-item">
+        <span class="skill-name">Python</span>
+        <div class="skill-bar-wrap"><div class="skill-bar" style="width:75%"></div></div>
+      </div>
+      <div class="skill-item">
+        <span class="skill-name">JavaScript</span>
+        <div class="skill-bar-wrap"><div class="skill-bar" style="width:60%"></div></div>
+      </div>
+    </div>
+
+    <div class="skill-group fade-up">
+      <div class="skill-group-label">// Frontend</div>
+      <div class="skill-item">
+        <span class="skill-name">HTML5</span>
+        <div class="skill-bar-wrap"><div class="skill-bar" style="width:80%"></div></div>
+      </div>
+      <div class="skill-item">
+        <span class="skill-name">CSS3</span>
+        <div class="skill-bar-wrap"><div class="skill-bar" style="width:70%"></div></div>
+      </div>
+    </div>
+
+    <div class="skill-group fade-up">
+      <div class="skill-group-label">// Infra &amp; Tools</div>
+      <div class="skill-item">
+        <span class="skill-name">APIs REST</span>
+        <div class="skill-bar-wrap"><div class="skill-bar" style="width:65%"></div></div>
+      </div>
+      <div class="skill-item">
+        <span class="skill-name">Redes</span>
+        <div class="skill-bar-wrap"><div class="skill-bar" style="width:60%"></div></div>
+      </div>
+    </div>
+
+    <div class="skill-group fade-up">
+      <div class="skill-group-label">// Metodologias</div>
+      <div class="skill-item">
+        <span class="skill-name">Scrum</span>
+        <div class="skill-bar-wrap"><div class="skill-bar" style="width:70%"></div></div>
+      </div>
+      <div class="skill-item">
+        <span class="skill-name">Kanban</span>
+        <div class="skill-bar-wrap"><div class="skill-bar" style="width:72%"></div></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<hr class="section-divider">
+
+<!-- EM APRENDIZADO -->
+<section id="aprendizado">
+  <div class="section-label">Evolução contínua</div>
+  <h2>Em aprendizado</h2>
+  <div class="learning-grid">
+    <div class="learning-item fade-up">
+      <span class="learning-icon">🧠</span>
+      <h4>Inteligência Artificial</h4>
+      <p>Deep Learning, redes neurais e aplicações com dados reais</p>
+      <div class="progress-ring">em progresso</div>
+    </div>
+    <div class="learning-item fade-up">
+      <span class="learning-icon">🔗</span>
+      <h4>APIs REST</h4>
+      <p>Design de APIs, autenticação e documentação com padrões modernos</p>
+      <div class="progress-ring">em progresso</div>
+    </div>
+    <div class="learning-item fade-up">
+      <span class="learning-icon">🏗️</span>
+      <h4>Arquitetura de Sistemas</h4>
+      <p>Padrões de design, microsserviços e escalabilidade</p>
+      <div class="progress-ring">em progresso</div>
+    </div>
+    <div class="learning-item fade-up">
+      <span class="learning-icon">🐳</span>
+      <h4>DevOps Básico</h4>
+      <p>Docker, Git avançado e pipelines de CI/CD</p>
+      <div class="progress-ring">iniciando</div>
+    </div>
+  </div>
+</section>
+
+<hr class="section-divider">
+
+<!-- CONTATO -->
+<section id="contato">
+  <div class="contact-inner">
+    <div class="contact-text fade-up">
+      <div class="section-label">Vamos conversar</div>
+      <h2>Contato</h2>
+      <p>Estou aberto a oportunidades de estágio, freela e colaborações em projetos de TI. Se você tem algo interessante em mente, me manda uma mensagem.</p>
+      <a href="mailto:michael.favero@email.com" class="btn btn-primary">Enviar e-mail</a>
+    </div>
+    <div class="contact-links fade-up">
+      <a href="mailto:michael.favero@email.com" class="contact-link">
+        <div class="contact-link-icon">✉</div>
+        <div class="contact-link-info">
+          <span class="contact-link-label">E-mail</span>
+          <span class="contact-link-value">michael.favero@email.com</span>
+        </div>
+      </a>
+      <a href="https://github.com/michaelfavero" target="_blank" class="contact-link">
+        <div class="contact-link-icon">⌥</div>
+        <div class="contact-link-info">
+          <span class="contact-link-label">GitHub</span>
+          <span class="contact-link-value">github.com/michaelfavero</span>
+        </div>
+      </a>
+      <a href="https://linkedin.com/in/michaelfavero" target="_blank" class="contact-link">
+        <div class="contact-link-icon">in</div>
+        <div class="contact-link-info">
+          <span class="contact-link-label">LinkedIn</span>
+          <span class="contact-link-value">linkedin.com/in/michaelfavero</span>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <span>Michael Favero</span>
+  <span>Desenvolvedor de Software — TI © 2025</span>
+</footer>
+
+<script>
+// Typewriter effect
+const phrases = [
+  'Desenvolvedor de Software',
+  'Estudante de Ciência da Computação',
+  'Entusiasta de Inteligência Artificial',
+  'Resolvedor de problemas com código'
+];
+let pi = 0, ci = 0, deleting = false;
+const el = document.getElementById('typewriter');
+
+function type() {
+  const cur = phrases[pi];
+  if (!deleting) {
+    el.textContent = cur.slice(0, ci + 1);
+    ci++;
+    if (ci === cur.length) { deleting = true; setTimeout(type, 2000); return; }
+  } else {
+    el.textContent = cur.slice(0, ci - 1);
+    ci--;
+    if (ci === 0) { deleting = false; pi = (pi + 1) % phrases.length; }
+  }
+  setTimeout(type, deleting ? 40 : 80);
+}
+type();
+
+// Fade up on scroll
+const faders = document.querySelectorAll('.fade-up');
+const obs = new IntersectionObserver(entries => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      setTimeout(() => e.target.classList.add('visible'), i * 100);
+      obs.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.1 });
+faders.forEach(f => obs.observe(f));
+</script>
+</body>
+</html>
